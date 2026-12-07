@@ -73,12 +73,17 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 > disabling Windows Defender real-time protection, Defender services, and
 > SmartScreen. To keep them enabled, copy `config.toml`, set all five
 > `[defender]` disable flags to `false`, and pass that copy to `--config`.
-> Separately, `[oobe] disable_bitlocker = true` emits a command that writes
+> Separately, `[oobe]` defaults also enable `bypass_tpm = true`,
+> `bypass_secureboot = true`, and `disable_bitlocker = true`: `bypass_tpm` and
+> `bypass_secureboot` emit WinPE commands that bypass Windows Setup's TPM and
+> Secure Boot hardware checks (they do not disable TPM or Secure Boot in
+> firmware; set `bypass_tpm = false` and `bypass_secureboot = false` to opt
+> out), and `disable_bitlocker` emits a command that writes
 > `PreventDeviceEncryption` to WinPE's live registry (not the installed
-> system's hive); set `[oobe] disable_bitlocker = false` to omit that WinPE
-> command (its effect on the installed system is unverified). Built-in defaults
-> also bundle the latest Seelen-UI release, prune native Start and Search
-> components, and attempt to replace the Windows shell at first logon; set
+> system's hive; set `disable_bitlocker = false` to omit that WinPE command—its
+> effect on the installed system is unverified). Built-in defaults also bundle
+> the latest Seelen-UI release, prune native Start and Search components, and
+> attempt to replace the Windows shell at first logon; set
 > `[seelen] bundle = false` to opt out.
 
 > **Work directory warning:** Use a fresh `--work-dir` for every `build`—even
@@ -95,11 +100,14 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 Point `--work-dir` at a fresh empty directory on a scratch volume with enough
 free space for the extracted ISO plus a second WIM during recompression
 (`wincrab doctor` checks the current directory's filesystem, not the staging
-volume, and staging is retained after the build). Before running the examples
-below, set and export `TMPDIR` to an existing directory on that scratch volume
-so `mktemp -d` creates each work directory there rather than on `/tmp`:
+volume, and staging is retained after the build). On Linux (POSIX shell), set
+and export `TMPDIR` to an existing directory on that scratch volume before
+running these examples so `mktemp -d` creates each work directory there rather
+than on `/tmp` (on Windows, create a fresh empty directory on your scratch
+volume for each build and pass its path directly to `--work-dir`):
 
 ```sh
+# Linux / POSIX shell examples
 export TMPDIR=/path/to/scratch-volume/wincrab-tmp
 
 # Using built-in aggressive defaults (fresh empty work directory)
@@ -110,9 +118,10 @@ wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
         --config my-config.toml --work-dir "$(mktemp -d)"
 
-# Retry / debug logging (still use a new empty work directory)
+# Retry / debug logging (keep your original arguments such as --config;
+# change only --work-dir to a fresh empty directory and add -v)
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
-        --work-dir "$(mktemp -d)" -v
+        --config my-config.toml --work-dir "$(mktemp -d)" -v
 ```
 
 ### Options
