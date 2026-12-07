@@ -64,7 +64,7 @@ cargo build --release
 Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 `./result/bin/wincrab` inside `nix develop` for the runtime tools, or add
 `./result/bin` to your shell's `PATH` inside `nix develop`). Cargo output:
-`target/release/wincrab`.
+`target/release/wincrab` on Linux, `target\release\wincrab.exe` on Windows.
 
 ## Usage
 
