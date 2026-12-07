@@ -73,10 +73,13 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 > disabling Windows Defender real-time protection, Defender services, and
 > SmartScreen. To keep them enabled, copy `config.toml`, set all five
 > `[defender]` disable flags to `false`, and pass that copy to `--config`.
-> Separately, the default ISO answer file also tells Windows Setup to skip
-> automatic device encryption (`[oobe] disable_bitlocker = true`); set
-> `[oobe] disable_bitlocker = false` in your config to retain normal Setup
-> behavior.
+> Separately, `[oobe] disable_bitlocker = true` emits a command that writes
+> `PreventDeviceEncryption` to WinPE's live registry (not the installed
+> system's hive); set `[oobe] disable_bitlocker = false` to omit that WinPE
+> command (its effect on the installed system is unverified). Built-in defaults
+> also bundle the latest Seelen-UI release, prune native Start and Search
+> components, and attempt to replace the Windows shell at first logon; set
+> `[seelen] bundle = false` to opt out.
 
 > **Work directory warning:** Use a fresh `--work-dir` for every `build`—even
 > when reusing the same WIM-based ISO. `build` reuses staging without clearing
@@ -88,6 +91,11 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 > subdirectory and also reuses it without clearing; pass a fresh `--work-dir`
 > to `inspect --iso` when switching input ISOs or verifying an index before
 > direct install.
+
+Point `--work-dir` at a fresh empty directory on a scratch volume with enough
+free space for the extracted ISO plus a second WIM during recompression
+(`wincrab doctor` checks the current directory's filesystem, not the staging
+volume, and staging is retained after the build):
 
 ```sh
 # Using built-in aggressive defaults (fresh empty work directory)
