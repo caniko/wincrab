@@ -126,9 +126,13 @@ Install hardware drivers afterwards; wincrab doesn't stage them.
 
 Defaults remove most bloat, disable telemetry, and disable Defender real-time
 protection, Defender services, and SmartScreen (`[defender]`). Commented
-reference: `config.toml`. For `build`, convert `install.esd` to `install.wim`
-first and select the index in the resulting WIM. Direct `install` can apply an
-ESD without conversion.
+reference: `config.toml`. On a fresh `build` from an `install.esd` ISO, wincrab
+attempts automatic conversion by exporting only the selected ESD image and then
+mounting the resulting single-image WIM at the original `wim_index`, which
+fails for indexes above `1` (including the default `6`). For an edition at a
+higher index, export it to a single-image `install.wim`, replace
+`sources/install.esd` with `sources/install.wim` in the input ISO, and set
+`wim_index = 1`. Direct `install` can apply an ESD without conversion.
 
 ```toml
 wim_index = 6  # default 6; edition mappings vary by ISO source—verify before building/installing

@@ -42,12 +42,15 @@ downloads such as default Seelen bundling can change output across runs).
 
 - CLI: `build` (`--profile`, `--dry-run`), `doctor`, `inspect`, `init`,
   `validate`, `profiles`, `completions`, and Linux direct `install`.
-- ISO extraction, WIM handling (for `build`, convert `install.esd` to
-  `install.wim` first and select the index in the resulting WIM; direct
-  `install` can apply an ESD without conversion), WIM mounting, Appx pruning,
-  offline registry edits, host blocking, OOBE and performance tweaks,
-  installation of drivers and companion apps from GitHub releases, unconditional
-  WIM recompression and UEFI repack.
+- ISO extraction, WIM/ESD handling (`build` attempts automatic ESD conversion
+  by exporting only the selected image and then mounting the resulting
+  single-image WIM at the original index, which fails for indexes above `1`,
+  including the default `6`; for higher indexes, export to a single-image
+  `install.wim`, replace `sources/install.esd` with `sources/install.wim` in
+  the input ISO, and set `wim_index = 1`; direct `install` can apply an ESD
+  without conversion), WIM mounting, Appx pruning, offline registry edits, host
+  blocking, OOBE and performance tweaks, installation of drivers and companion
+  apps from GitHub releases, unconditional WIM recompression and UEFI repack.
 - `lib/mkDebloatedISO.nix` builds the ISO (it does not declare `curl`, so pass a
   config with Seelen bundling and filesystem-driver downloads disabled unless
   the build environment provides both `curl` and network access; the Linux
@@ -67,8 +70,10 @@ downloads such as default Seelen bundling can change output across runs).
   matching `.gitignore` are ignored, so keep other ISOs and work directories
   outside the checkout.
 - Modifying an existing Windows installation. The CLI prepares the install image
-  offline; Active Setup runs user fixups and, when enabled, the Seelen and
-  filesystem-driver installer scripts at each user's first logon.
+  offline; Active Setup reapplies configured user fixups at each user's first
+  logon. It also registers first-logon commands for enabled Seelen and
+  filesystem-driver bundles; those installers remove their staging directories
+  after running.
 
 ## Direction
 
