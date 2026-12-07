@@ -6,8 +6,8 @@
 
 <!-- simit:badges:end -->
 
-Rust CLI for debloating stock Windows 11 ISOs: strip bloatware and telemetry,
-harden the registry offline and repack a bootable UEFI ISO.
+Rust CLI for debloating stock Windows 11 ISOs: strip bloatware and reduce
+telemetry, harden the registry offline and repack a bootable UEFI ISO.
 Linux needs no DISM or Windows host. Windows uses `7z`,
 `wimlib-imagex`, DISM, `reg` and `oscdimg`.
 
@@ -16,8 +16,9 @@ Linux needs no DISM or Windows host. Windows uses `7z`,
 - **App pruning** — removes ~40 provisioned Appx packages (including TikTok,
   Candy Crush, Clipchamp, Xbox, Teams, Cortana, Widgets and Solitaire) and
   deletes the OneDrive installer (`OneDriveSetup.exe`) separately
-- **Telemetry** — sets `AllowTelemetry=0` and disables CEIP, DiagTrack and
-  dmwappushservice
+- **Telemetry** — reduces telemetry by setting `AllowTelemetry=0` (note that
+  `AllowTelemetry=0` does not guarantee zero diagnostic data on Pro), disabling
+  CEIP, DiagTrack and dmwappushservice, and blocking selected hosts
 - **Copilot** — disables Windows Copilot via machine policy and the default
   user profile
 - **Visuals** — disables animations, transparency, Aero Peek, lock
@@ -111,7 +112,8 @@ tools.
 
 `nix run .#test-install-e2e -- <iso> [index]` (`x86_64-linux` with KVM only)
 tests the full flow in VMs. Use a Pro ISO from `wincrab build` with the
-built-in defaults: the boot check runs `tests/vm/verify.ps1`.
+built-in defaults and pass the modified image index: the boot check runs
+`tests/vm/verify.ps1`.
 
 ```sh
 sudo wincrab install --source Win11_debloated.iso --disk /dev/sdX \
@@ -120,11 +122,15 @@ sudo wincrab install --source Win11_debloated.iso --disk /dev/sdX \
 
 `--source`: ISO, `install.wim` or `install.esd`. `--index` defaults to `6`.
 Edition mappings vary by source; verify the image index before installing.
+When installing a wincrab-built ISO, pass `--index` matching the build's
+`wim_index` (use `--index 1` for the single-image ESD workaround). Pass the
+same index to `test-install-e2e`.
 Install hardware drivers afterwards; wincrab doesn't stage them.
 
 ## Configuration
 
-Defaults remove most bloat, disable telemetry, and disable Defender real-time
+Defaults remove most bloat, reduce telemetry (setting `AllowTelemetry=0` does
+not guarantee zero diagnostic data on Pro), and disable Defender real-time
 protection, Defender services, and SmartScreen (`[defender]`). Commented
 reference: `config.toml`. On a fresh `build` from an `install.esd` ISO, wincrab
 attempts automatic conversion by exporting only the selected ESD image and then

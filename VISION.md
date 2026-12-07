@@ -33,8 +33,10 @@ downloads such as default Seelen bundling can change output across runs).
   manifest records input and output SHA-256 hashes.
 - **Edit the registry offline.** Change hives on the mounted image instead of
   booting Windows to run scripts.
-- **Defaults are reversible.** Remove bloatware and disable telemetry,
-  Copilot and visual effects, but keep the Store. Override each in config.
+- **Defaults are reversible.** Remove bloatware, reduce telemetry (setting
+  `AllowTelemetry=0` does not guarantee zero diagnostic data on Pro), and
+  disable Copilot and visual effects, but keep the Store. Override each in
+  config.
 - **Verify the result.** A headless Windows VM installs it and runs
   `verify.ps1` to check registry and app state. The serial port reports pass/fail.
 
@@ -71,9 +73,9 @@ downloads such as default Seelen bundling can change output across runs).
   outside the checkout.
 - Modifying an existing Windows installation. The CLI prepares the install image
   offline; Active Setup reapplies configured user fixups at each user's first
-  logon. It also registers first-logon commands for enabled Seelen and
-  filesystem-driver bundles; those installers remove their staging directories
-  after running.
+  logon. Active Setup also registers per-user first-logon commands for enabled
+  Seelen and filesystem-driver bundles. The scripts attempt to delete their
+  staging directories if they reach cleanup; the registrations remain.
 
 ## Direction
 
