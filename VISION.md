@@ -42,14 +42,17 @@ downloads such as default Seelen bundling can change output across runs).
 
 - CLI: `build` (`--profile`, `--dry-run`), `doctor`, `inspect`, `init`,
   `validate`, `profiles`, `completions`, and Linux direct `install`.
-- ISO extraction, ESD/WIM handling, WIM mounting, Appx pruning, offline
-  registry edits, host blocking, OOBE and performance tweaks, installation of
-  drivers and companion apps from GitHub releases, unconditional WIM
-  recompression and UEFI repack.
-- `lib/mkDebloatedISO.nix` builds the ISO (for offline Nix builds, pass a
-  config with Seelen bundling and filesystem-driver downloads disabled; the
-  Linux pipeline also calls `wimlib-imagex mountrw`, which requires usable
-  `/dev/fuse` access not exposed by the default Nix Linux sandbox).
+- ISO extraction, WIM handling (for `build`, convert `install.esd` to
+  `install.wim` first and select the index in the resulting WIM; direct
+  `install` can apply an ESD without conversion), WIM mounting, Appx pruning,
+  offline registry edits, host blocking, OOBE and performance tweaks,
+  installation of drivers and companion apps from GitHub releases, unconditional
+  WIM recompression and UEFI repack.
+- `lib/mkDebloatedISO.nix` builds the ISO (it does not declare `curl`, so pass a
+  config with Seelen bundling and filesystem-driver downloads disabled unless
+  the build environment provides both `curl` and network access; the Linux
+  pipeline also calls `wimlib-imagex mountrw`, which requires usable `/dev/fuse`
+  access not exposed by the default Nix Linux sandbox).
   `lib/mkWindowsVM.nix` defines an OVMF/QEMU/swtpm VM with configurable disk,
   RAM, CPUs, display, state directory and passthrough devices.
 - `tests/vm` contains unattended setup files and the PowerShell check that
@@ -64,8 +67,8 @@ downloads such as default Seelen bundling can change output across runs).
   matching `.gitignore` are ignored, so keep other ISOs and work directories
   outside the checkout.
 - Modifying an existing Windows installation. The CLI prepares the install image
-  offline, though some staged changes (user settings and, when enabled, Seelen
-  and drivers) run via first-logon scripts at first boot or logon.
+  offline; Active Setup runs user fixups and, when enabled, the Seelen and
+  filesystem-driver installer scripts at each user's first logon.
 
 ## Direction
 

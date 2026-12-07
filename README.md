@@ -38,9 +38,9 @@ Linux tools on `PATH`:
 | `wimlib-imagex` | wimlib | WIM mount/modify/commit via FUSE |
 | `hivexregedit` | hivex | Offline registry editing |
 | `genisoimage` | cdrkit | UDF + El Torito (BIOS/UEFI) ISO repacking |
-| `curl` | curl | Optional driver / Seelen-UI downloads |
+| `curl` | curl | Driver / Seelen-UI downloads (required for a fresh default build while Seelen bundling is enabled) |
 
-The flake's dev shell supplies them. Run `wincrab doctor`.
+The flake's dev shell supplies them; Linux builds also require usable `/dev/fuse` access for `wimlib-imagex mountrw`. Run `wincrab doctor`.
 
 ### Platform support
 
@@ -126,7 +126,9 @@ Install hardware drivers afterwards; wincrab doesn't stage them.
 
 Defaults remove most bloat, disable telemetry, and disable Defender real-time
 protection, Defender services, and SmartScreen (`[defender]`). Commented
-reference: `config.toml`.
+reference: `config.toml`. For `build`, convert `install.esd` to `install.wim`
+first and select the index in the resulting WIM. Direct `install` can apply an
+ESD without conversion.
 
 ```toml
 wim_index = 6  # default 6; edition mappings vary by ISO source—verify before building/installing
