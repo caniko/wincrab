@@ -95,9 +95,13 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 Point `--work-dir` at a fresh empty directory on a scratch volume with enough
 free space for the extracted ISO plus a second WIM during recompression
 (`wincrab doctor` checks the current directory's filesystem, not the staging
-volume, and staging is retained after the build):
+volume, and staging is retained after the build). Before running the examples
+below, set and export `TMPDIR` to an existing directory on that scratch volume
+so `mktemp -d` creates each work directory there rather than on `/tmp`:
 
 ```sh
+export TMPDIR=/path/to/scratch-volume/wincrab-tmp
+
 # Using built-in aggressive defaults (fresh empty work directory)
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
         --work-dir "$(mktemp -d)"
