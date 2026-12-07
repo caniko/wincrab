@@ -13,8 +13,9 @@ Linux needs no DISM or Windows host. Windows uses `7z`,
 
 ## Features
 
-- **App pruning** — removes ~40 provisioned Appx packages, including TikTok,
-  Candy Crush, Clipchamp, Xbox, Teams, OneDrive, Cortana, Widgets and Solitaire
+- **App pruning** — removes ~40 provisioned Appx packages (including TikTok,
+  Candy Crush, Clipchamp, Xbox, Teams, Cortana, Widgets and Solitaire) and
+  deletes the OneDrive installer (`OneDriveSetup.exe`) separately
 - **Telemetry** — sets `AllowTelemetry=0` and disables CEIP, DiagTrack and
   dmwappushservice
 - **Copilot** — disables Windows Copilot via machine policy and the default
@@ -63,6 +64,11 @@ Cargo output: `target/release/wincrab`.
 
 ## Usage
 
+> **Security warning:** The built-in default build configuration disables
+> Windows Defender real-time protection, Defender services, and SmartScreen.
+> Review `[defender]` in the reference `config.toml` and pass `--config` if you
+> want to keep them enabled.
+
 ```sh
 # Using built-in aggressive defaults
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso
@@ -102,25 +108,27 @@ and `ntfs-3g` (ntfs-3g), `wimlib-imagex` (wimlib), `bcd-sys`
 for ISO sources, `7z` (p7zip). Run `wincrab doctor` to check the main install
 tools.
 
-`nix run .#test-install-e2e -- <iso> [index]` tests the full flow in VMs.
-Use a Pro ISO from `wincrab build` with the default profile: the boot check
-runs `tests/vm/verify.ps1`.
+`nix run .#test-install-e2e -- <iso> [index]` (`x86_64-linux` with KVM only)
+tests the full flow in VMs. Use a Pro ISO from `wincrab build` with the
+built-in defaults: the boot check runs `tests/vm/verify.ps1`.
 
 ```sh
 sudo wincrab install --source Win11_debloated.iso --disk /dev/sdX \
         --confirm-wipe /dev/sdX --unattend unattend.xml
 ```
 
-`--source`: ISO, `install.wim` or `install.esd`. `--index`: image
-(default 6 = Windows 11 Pro). Install hardware drivers afterwards;
-wincrab doesn't stage them.
+`--source`: ISO, `install.wim` or `install.esd`. `--index` defaults to `6`.
+Edition mappings vary by source; verify the image index before installing.
+Install hardware drivers afterwards; wincrab doesn't stage them.
 
 ## Configuration
 
-Defaults remove most bloat and disable telemetry. Commented reference: `config.toml`.
+Defaults remove most bloat, disable telemetry, and disable Defender real-time
+protection, Defender services, and SmartScreen (`[defender]`). Commented
+reference: `config.toml`.
 
 ```toml
-wim_index = 6  # 6 = Windows 11 Pro
+wim_index = 6  # default 6; edition mappings vary by ISO source—verify before building/installing
 
 [apps]
 remove_bloatware = true
@@ -157,12 +165,13 @@ edits and repack):
    `NTUSER.DAT` hives (`hivexregedit` on Linux, `reg load`/`import` on Windows)
 5. **Repack** — Linux uses `genisoimage` for a UDF + El Torito (BIOS and UEFI) ISO
 
-If a phase or commit fails (or panics), the mount guard attempts to unmount and
-discard uncommitted changes.
+On error or panic unwind while the mount guard owns the mount, or if the commit
+command returns an error, the mount guard attempts to unmount and discard
+uncommitted changes. Later phases (edition conversion, answer-file injection,
+recompression, and repacking) run after commit and do not roll back the
+committed WIM.
 
 ## Project Structure
-
-Original layout; see prerequisites for current tools.
 
 ```
 crates/
@@ -173,9 +182,9 @@ crates/
       extract.rs   7z ISO extraction
       mount.rs     WimMount RAII guard with Drop cleanup
       debloat.rs   Appx package pruning
-      registry.rs  Offline hivexsh registry edits
+      registry.rs  Offline registry edits
       repack.rs    genisoimage ISO rebuild
-      pipeline.rs  5-phase orchestrator
+      pipeline.rs  Build pipeline orchestrator
       error.rs     Error types
 ```
 

@@ -10,9 +10,9 @@ passthrough without invoking the CLI by hand.
 
 The usual DISM and app-removal workflow needs a Windows session and is hard
 to repeat reliably. Linux has no equivalent supported workflow. `wincrab`
-makes prep repeatable with the same result on every run, without an
-interactive Windows session: one ISO in, one ISO out, driven by declarative
-TOML.
+provides a repeatable procedure without an interactive Windows session: one ISO
+in, one ISO out, driven by declarative TOML (note that enabled external
+downloads such as default Seelen bundling can change output across runs).
 
 ## Principles
 
@@ -20,16 +20,17 @@ TOML.
   Run `wincrab doctor` before building to check tools on PATH and available
   disk space.
 - **Declarative config.** One TOML file controls the WIM index, app removal,
-  telemetry, Copilot, visuals and services. `wincrab init` writes commented
-  defaults, `validate` checks the file, and `wincrab profiles` lists
-  opinionated bases. The file deep-merges over the chosen profile.
+  telemetry, Copilot, visuals and services. `wincrab init` writes default TOML
+  settings (the checked-in `config.toml` is the commented reference),
+  `validate` checks the file, and `wincrab profiles` lists opinionated bases.
+  The file deep-merges over the chosen profile.
 - **Clean up mounts on failure.** On early error, panic unwind, or failed
   commit, the `WimMount` RAII guard attempts to discard the mount without
   committing (`wimlib-imagex unmount` on Linux, DISM `/Discard` on Windows).
   The panic hook warns that cleanup will be attempted.
-- **Inspect inputs and outputs.** `inspect` reports ISO/WIM contents,
-  `build --dry-run` prints effective settings, and a manifest records input
-  and output SHA-256 hashes.
+- **Inspect inputs and outputs.** `inspect --iso` reports metadata for the
+  ISO's embedded WIM or ESD, `build --dry-run` prints effective settings, and a
+  manifest records input and output SHA-256 hashes.
 - **Edit the registry offline.** Change hives on the mounted image instead of
   booting Windows to run scripts.
 - **Defaults are reversible.** Remove bloatware and disable telemetry,
@@ -45,9 +46,10 @@ TOML.
   registry edits, host blocking, OOBE and performance tweaks, installation of
   drivers and companion apps from GitHub releases, unconditional WIM
   recompression and UEFI repack.
-- `lib/mkDebloatedISO.nix` builds the ISO. `lib/mkWindowsVM.nix` defines an
-  OVMF/QEMU/swtpm VM with configurable disk, RAM, CPUs, display, state
-  directory and passthrough devices.
+- `lib/mkDebloatedISO.nix` builds the ISO (for sandboxed offline Nix builds,
+  pass a config with Seelen bundling and filesystem-driver downloads disabled).
+  `lib/mkWindowsVM.nix` defines an OVMF/QEMU/swtpm VM with configurable disk,
+  RAM, CPUs, display, state directory and passthrough devices.
 - `tests/vm` contains unattended setup files and the PowerShell check that
   writes to COM1.
 
@@ -56,10 +58,12 @@ TOML.
 - Requiring a Windows host or replacing DISM on Windows. The Windows host
   build uses DISM.
 - General image customization. The target is a Windows 11 install ISO.
-- Shipping Microsoft ISOs or licensing Windows. Bring your own ISO; local
-  ISO and work paths are gitignored.
-- Interactive installation or configuring a running system after install.
-  Prepare the image offline.
+- Shipping Microsoft ISOs or licensing Windows. Bring your own ISO; only the
+  fixed paths listed in `.gitignore` are ignored, so keep other ISOs and work
+  directories outside the checkout.
+- Modifying an existing Windows installation. The CLI prepares the install image
+  offline, though some staged changes (user settings and, when enabled, Seelen
+  and drivers) run via first-logon scripts at first boot or logon.
 
 ## Direction
 
