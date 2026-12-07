@@ -61,7 +61,10 @@ nix build
 cargo build --release
 ```
 
-Cargo output: `target/release/wincrab`.
+Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
+`./result/bin/wincrab` inside `nix develop` for the runtime tools, or add
+`./result/bin` to your shell's `PATH` inside `nix develop`). Cargo output:
+`target/release/wincrab`.
 
 ## Usage
 
@@ -74,7 +77,10 @@ Cargo output: `target/release/wincrab`.
 > **Work directory warning:** `build` and `inspect` reuse `--work-dir` without
 > clearing it and prefer `install.wim` over `install.esd`. Always use a fresh
 > `--work-dir` when switching input ISOs (including when verifying an ISO's
-> index before direct install).
+> index before direct install) or when retrying after an ESD conversion attempt,
+> even if the input ISO is unchanged (a failed mount after ESD conversion can
+> leave a single-image `install.wim` behind and cause a retry at another index
+> to modify the wrong edition).
 
 ```sh
 # Using built-in aggressive defaults

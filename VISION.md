@@ -29,9 +29,10 @@ downloads such as default Seelen bundling can change output across runs).
   committing (`wimlib-imagex unmount` on Linux, DISM `/Discard` on Windows).
   The panic hook warns that cleanup will be attempted.
 - **Inspect inputs and outputs.** `inspect --iso` reports metadata for the
-  ISO's embedded WIM or ESD (use a fresh `--work-dir` when switching input ISOs
-  or verifying an index before direct install, since `build` and `inspect`
-  reuse staging without clearing it and prefer `install.wim` over
+  ISO's embedded WIM or ESD (use a fresh `--work-dir` when switching input ISOs,
+  verifying an index before direct install, or retrying after an ESD conversion
+  attempt even with the same input ISO, since `build` and `inspect` reuse
+  staging without clearing it and prefer a leftover `install.wim` over
   `install.esd`), `build --dry-run` prints effective settings, and a manifest
   records input and output SHA-256 hashes.
 - **Edit the registry offline.** Change hives on the mounted image instead of
