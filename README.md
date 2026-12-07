@@ -73,6 +73,10 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 > disabling Windows Defender real-time protection, Defender services, and
 > SmartScreen. To keep them enabled, copy `config.toml`, set all five
 > `[defender]` disable flags to `false`, and pass that copy to `--config`.
+> Separately, the default ISO answer file also tells Windows Setup to skip
+> automatic device encryption (`[oobe] disable_bitlocker = true`); set
+> `[oobe] disable_bitlocker = false` in your config to retain normal Setup
+> behavior.
 
 > **Work directory warning:** Use a fresh `--work-dir` for every `build`—even
 > when reusing the same WIM-based ISO. `build` reuses staging without clearing
@@ -86,15 +90,17 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 > direct install.
 
 ```sh
-# Using built-in aggressive defaults
-wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso
+# Using built-in aggressive defaults (fresh empty work directory)
+wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
+        --work-dir "$(mktemp -d)"
 
 # Using your edited copy of config.toml
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
-        --config my-config.toml
+        --config my-config.toml --work-dir "$(mktemp -d)"
 
-# With debug logging
-wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso -v
+# Retry / debug logging (still use a new empty work directory)
+wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
+        --work-dir "$(mktemp -d)" -v
 ```
 
 ### Options
