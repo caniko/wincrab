@@ -71,6 +71,11 @@ Cargo output: `target/release/wincrab`.
 > SmartScreen. To keep them enabled, copy `config.toml`, set all five
 > `[defender]` disable flags to `false`, and pass that copy to `--config`.
 
+> **Work directory warning:** `build` and `inspect` reuse `--work-dir` without
+> clearing it and prefer `install.wim` over `install.esd`. Always use a fresh
+> `--work-dir` when switching input ISOs (including when verifying an ISO's
+> index before direct install).
+
 ```sh
 # Using built-in aggressive defaults
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso
@@ -106,9 +111,11 @@ BCD store with [BCD-SYS](https://github.com/jpz4085/BCD-SYS), and copies optiona
 x86_64 UEFI images only. Before touching the disk, the installer checks for
 `sgdisk` (gdisk), `partprobe` (parted), `mkfs.fat` (dosfstools), `mkfs.ntfs`
 and `ntfs-3g` (ntfs-3g), `wimlib-imagex` (wimlib), `bcd-sys`
-(`nix build .#bcd-sys`), `lsblk`, `udevadm`, `mount`, `umount`, `sync` and,
-for ISO sources, `7z` (p7zip). Run `wincrab doctor` to check the main install
-tools.
+(built via `nix build .#bcd-sys`, which produces a build result without
+installing it onto `PATH`), `lsblk`, `udevadm`, `mount`, `umount`, `sync` and,
+for ISO sources, `7z` (p7zip). Make both `wincrab` and all required tools
+(including `bcd-sys`) available on root's effective `PATH` before running the
+`sudo` example below. Run `wincrab doctor` to check the main install tools.
 
 `nix run .#test-install-e2e -- <iso> [index]` (`x86_64-linux` with KVM only)
 tests the full flow in VMs. Use a Pro ISO from `wincrab build` with the
@@ -116,7 +123,8 @@ built-in defaults and pass the modified image index: the boot check runs
 `tests/vm/verify.ps1`.
 
 `--source`: ISO, `install.wim` or `install.esd`. `--index` defaults to `6`.
-Edition mappings vary by source; verify the image index before installing.
+Edition mappings vary by source; verify the image index (using a fresh
+`--work-dir` when running `wincrab inspect --iso`) before installing.
 When installing a wincrab-built ISO, pass `--index` matching the build's
 `wim_index` (use `--index 1` for the single-image ESD workaround). Pass the
 same index to `test-install-e2e`.
