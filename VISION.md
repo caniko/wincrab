@@ -47,10 +47,12 @@ downloads such as default Seelen bundling can change output across runs).
 - ISO extraction, WIM/ESD handling (`build` attempts automatic ESD conversion
   by exporting only the selected image and then mounting the resulting
   single-image WIM at the original index, which fails for indexes above `1`,
-  including the default `6`; for higher indexes, export to a single-image
-  `install.wim`, replace `sources/install.esd` with `sources/install.wim` in
-  the input ISO, and set `wim_index = 1`; direct `install` can apply an ESD
-  without conversion), WIM mounting, Appx pruning, offline registry edits, host
+  including the default `6`; for higher indexes, export to a new single-image
+  `install.wim` via
+  `wimlib-imagex export install.esd <source-index> install.wim --compress=LZX`,
+  replace `sources/install.esd` with `sources/install.wim` in the input ISO,
+  and set `wim_index = 1`; direct `install` can apply an ESD without
+  conversion), WIM mounting, Appx pruning, offline registry edits, host
   blocking, OOBE and performance tweaks, installation of drivers and companion
   apps from GitHub releases, unconditional WIM recompression and UEFI repack.
 - `lib/mkDebloatedISO.nix` builds the ISO (it does not declare `curl`, so pass a
@@ -72,10 +74,10 @@ downloads such as default Seelen bundling can change output across runs).
   matching `.gitignore` are ignored, so keep other ISOs and work directories
   outside the checkout.
 - Modifying an existing Windows installation. The CLI prepares the install image
-  offline; Active Setup reapplies configured user fixups at each user's first
-  logon. Active Setup also registers per-user first-logon commands for enabled
-  Seelen and filesystem-driver bundles. The scripts attempt to delete their
-  staging directories if they reach cleanup; the registrations remain.
+  offline; wincrab registers per-user fixups and enabled Seelen and
+  filesystem-driver bundle commands for Active Setup, which is normally
+  processed by Explorer at first logon. The bundle scripts attempt to delete
+  their staging directories if they reach cleanup; the registrations remain.
 
 ## Direction
 

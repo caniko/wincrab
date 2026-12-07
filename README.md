@@ -115,16 +115,19 @@ tests the full flow in VMs. Use a Pro ISO from `wincrab build` with the
 built-in defaults and pass the modified image index: the boot check runs
 `tests/vm/verify.ps1`.
 
-```sh
-sudo wincrab install --source Win11_debloated.iso --disk /dev/sdX \
-        --confirm-wipe /dev/sdX --unattend unattend.xml
-```
-
 `--source`: ISO, `install.wim` or `install.esd`. `--index` defaults to `6`.
 Edition mappings vary by source; verify the image index before installing.
 When installing a wincrab-built ISO, pass `--index` matching the build's
 `wim_index` (use `--index 1` for the single-image ESD workaround). Pass the
 same index to `test-install-e2e`.
+
+Example for a wincrab-built ISO modified at `wim_index = 6`:
+
+```sh
+sudo wincrab install --source Win11_debloated.iso --index 6 --disk /dev/sdX \
+        --confirm-wipe /dev/sdX --unattend unattend.xml
+```
+
 Install hardware drivers afterwards; wincrab doesn't stage them.
 
 ## Configuration
@@ -136,9 +139,10 @@ reference: `config.toml`. On a fresh `build` from an `install.esd` ISO, wincrab
 attempts automatic conversion by exporting only the selected ESD image and then
 mounting the resulting single-image WIM at the original `wim_index`, which
 fails for indexes above `1` (including the default `6`). For an edition at a
-higher index, export it to a single-image `install.wim`, replace
-`sources/install.esd` with `sources/install.wim` in the input ISO, and set
-`wim_index = 1`. Direct `install` can apply an ESD without conversion.
+higher index, export it to a new single-image `install.wim` with
+`wimlib-imagex export install.esd <source-index> install.wim --compress=LZX`,
+replace `sources/install.esd` with `sources/install.wim` in the input ISO, and
+set `wim_index = 1`. Direct `install` can apply an ESD without conversion.
 
 ```toml
 wim_index = 6  # default 6; edition mappings vary by ISO source—verify before building/installing
