@@ -64,18 +64,19 @@ Cargo output: `target/release/wincrab`.
 
 ## Usage
 
-> **Security warning:** The built-in default build configuration disables
-> Windows Defender real-time protection, Defender services, and SmartScreen.
-> Review `[defender]` in the reference `config.toml` and pass `--config` if you
-> want to keep them enabled.
+> **Security warning:** Both the built-in default configuration and the
+> reference `config.toml` set all five `[defender]` disable flags to `true`,
+> disabling Windows Defender real-time protection, Defender services, and
+> SmartScreen. To keep them enabled, copy `config.toml`, set all five
+> `[defender]` disable flags to `false`, and pass that copy to `--config`.
 
 ```sh
 # Using built-in aggressive defaults
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso
 
-# Using a custom config
+# Using your edited copy of config.toml
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso \
-        --config config.toml
+        --config my-config.toml
 
 # With debug logging
 wincrab build --iso Win11_24H2_English_x64.iso --output Win11_debloated.iso -v
