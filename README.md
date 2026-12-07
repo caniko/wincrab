@@ -74,13 +74,16 @@ Nix output: `./result/bin/wincrab` (does not add `wincrab` to `PATH`; run
 > SmartScreen. To keep them enabled, copy `config.toml`, set all five
 > `[defender]` disable flags to `false`, and pass that copy to `--config`.
 
-> **Work directory warning:** `build` and `inspect` reuse `--work-dir` without
-> clearing it and prefer `install.wim` over `install.esd`. Always use a fresh
-> `--work-dir` when switching input ISOs (including when verifying an ISO's
-> index before direct install) or when retrying after an ESD conversion attempt,
-> even if the input ISO is unchanged (a failed mount after ESD conversion can
-> leave a single-image `install.wim` behind and cause a retry at another index
-> to modify the wrong edition).
+> **Work directory warning:** Use a fresh `--work-dir` for every `build`—even
+> when reusing the same WIM-based ISO. `build` reuses staging without clearing
+> it, so a previous run's `autounattend.xml` (for example with
+> `auto_partition = true`) can remain and be repacked even when
+> `inject_autounattend = false`, and an earlier ESD conversion attempt can leave
+> a single-image `install.wim` that takes precedence over `install.esd` and
+> modifies the wrong edition. Separately, `inspect` uses its own staging
+> subdirectory and also reuses it without clearing; pass a fresh `--work-dir`
+> to `inspect --iso` when switching input ISOs or verifying an index before
+> direct install.
 
 ```sh
 # Using built-in aggressive defaults
@@ -117,7 +120,8 @@ BCD store with [BCD-SYS](https://github.com/jpz4085/BCD-SYS), and copies optiona
 x86_64 UEFI images only. Before touching the disk, the installer checks for
 `sgdisk` (gdisk), `partprobe` (parted), `mkfs.fat` (dosfstools), `mkfs.ntfs`
 and `ntfs-3g` (ntfs-3g), `wimlib-imagex` (wimlib), `bcd-sys`
-(built via `nix build .#bcd-sys`, which produces a build result without
+(built via `nix build .#bcd-sys --out-link result-bcd-sys` so it does not
+overwrite `./result` for `wincrab`; this produces a build result without
 installing it onto `PATH`), `lsblk`, `udevadm`, `mount`, `umount`, `sync` and,
 for ISO sources, `7z` (p7zip). Make both `wincrab` and all required tools
 (including `bcd-sys`) available on root's effective `PATH` before running the
